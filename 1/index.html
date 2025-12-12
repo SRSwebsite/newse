@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>خبر نامه</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+/* ================== THEME VARIABLES ================== */
+:root {
+  --bg: #f4f2ef;
+  --text: #111;
+  --muted: #777;
+  --card: #fff;
+  --shadow: 0 18px 32px rgba(0,0,0,0.1);
+  --radius: 16px;
+}
+[data-theme="dark"] {
+  --bg: #121212;
+  --card: #1e1e1e;
+  --text: #f7f7f7;
+  --muted: #bbb;
+  --shadow: 0 18px 32px rgba(0,0,0,0.4);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  font-family: "Inter";
+  transition: 0.3s ease;
+}
+
+#news-container {
+  max-width: 1180px;
+  margin: 80px auto;
+  padding: 0 20px;
+  display: grid;
+  gap: 70px;
+}
+
+/* ================== SKELETON LOADER ================== */
+.skeleton {
+  width: 100%;
+  height: 260px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, #ccc 0%, #ddd 50%, #ccc 100%);
+  animation: skeleton 1.5s infinite;
+}
+@keyframes skeleton {
+  0% { background-position: -200px; }
+  100% { background-position: 200px; }
+}
+
+/* ================== NEWS CARD ================== */
+.news-card {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transform: translateY(35px);
+  opacity: 0;
+  transition: 0.8s ease;
+}
+.news-card.visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* ================== PARALLAX IMAGE ================== */
+.card-img {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+.card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.15);
+  transition: transform 1s ease;
+}
+.news-card.visible .card-img img {
+  transform: scale(1);
+}
+
+/* ================== CONTENT ================== */
+.card-content {
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.category {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--muted);
+}
+
+.title {
+  font-family: "Playfair Display";
+  font-size: 36px;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.summary {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.analysis {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+  direction: rtl;
+}
+.analysis.en {
+  direction: ltr;
+  text-align: left;
+}
+
+/* ================== MINI IMAGES ================== */
+.thumb-row {
+  display: flex;
+  gap: 10px;
+}
+.thumb {
+  flex: 1;
+  height: 68px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ================== WATERMARK ================== */
+.watermark {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(6px);
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  gap: 6px;
+}
+
+/* ================== FLOATING MENU BUTTON ================== */
+#menuBtn {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: var(--card);
+  color: var(--text);
+  padding: 14px 20px;
+  border-radius: 50px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  font-weight: 700;
+  z-index: 900;
+}
+
+/* ================== SIDE MENU ================== */
+#topMenu {
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 300px;
+  height: 100vh;
+  background: var(--card);
+  transform: translateX(100%);
+  transition: 0.35s;
+  z-index: 999;
+  box-shadow: -6px 0 30px rgba(0,0,0,0.25);
+  display: flex;
+  flex-direction: column;
+}
+#topMenu.open { transform: translateX(0); }
+
+#menuHeader {
+  padding: 20px;
+  font-size: 18px;
+  font-weight: 700;
+  border-bottom: 1px solid #4442;
+}
+#menuItems { flex: 1; overflow-y: auto; }
+.menuItem {
+  padding: 16px;
+  border-bottom: 1px solid #4443;
+  cursor: pointer;
+}
+.menuItem:hover { background: #0001; }
+
+/* ================== MOBILE ================== */
+@media(max-width: 900px){
+  .news-card { grid-template-columns: 1fr; }
+  .card-content { padding: 26px; }
+  .title { font-size: 29px; }
+}
+</style>
+</head>
+<body data-theme="light">
+
+<div id="menuBtn" onclick="toggleMenu()">فهرست خبرها</div>
+
+<div id="topMenu">
+  <div id="menuHeader">منابع خبری</div>
+  <div id="menuItems"></div>
+</div>
+
+<div id="news-container"></div>
+
+<script>
+function toggleMenu(){
+  document.getElementById("topMenu").classList.toggle("open");
+}
+
+function isEnglish(t){
+  const fa = t.match(/[آ-ی]/g)?.length || 0;
+  const en = t.match(/[A-Za-z]/g)?.length || 0;
+  return en > fa;
+}
+
+async function loadNews(){
+  const res = await fetch("https://script.google.com/macros/s/AKfycbx5kNMbAmdVuG_RunnnY-saxfX2J-GB8YVPyUgCIss_Nk4U_AZ4Rc4MHadwpEiCatip/exec");
+  const news = await res.json();
+
+  buildMenu(news);
+
+  const container = document.getElementById("news-container");
+
+  news.forEach(n => {
+    const lang = isEnglish(n.analysis_fa) ? "analysis en" : "analysis";
+    const domain = new URL(n.url).hostname;
+
+    const card = document.createElement("article");
+    card.className = "news-card";
+    card.dataset.id = n.id;
+
+    card.innerHTML = `
+      <div class="card-img">
+        <div class="watermark"><img src="images/logo.png" width="14"> SRS_News_AI</div>
+        <img src="${n.preview_image}" loading="lazy" />
+      </div>
+
+      <div class="card-content">
+        <div class="category">${n.category}</div>
+        <h1 class="title">${n.title}</h1>
+        <p class="summary">${n.summary || ""}</p>
+        <div class="${lang}">${n.analysis_fa}</div>
+
+        <div class="thumb-row">
+          ${(n.all_images || []).slice(0,3).map(i => `<div class='thumb'><img loading='lazy' src='${i}' /></div>`).join('')}
+        </div>
+        <div class="summary">منبع: ${domain}</div>
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e =>{
+      if(e.isIntersecting) e.target.classList.add("visible");
+    });
+  }, {threshold:0.2});
+
+  document.querySelectorAll('.news-card').forEach(c => observer.observe(c));
+}
+
+function buildMenu(news){
+  const menu = document.getElementById("menuItems");
+  menu.innerHTML = news.map(n => {
+    const source = new URL(n.url).hostname;
+    return `<div class='menuItem' onclick="scrollToNews('${n.id}')">${source}</div>`;
+  }).join('');
+}
+
+function scrollToNews(id){
+  document.getElementById("topMenu").classList.remove("open");
+  const el = document.querySelector(`[data-id='${id}']`);
+  if(el) el.scrollIntoView({behavior:'smooth'});
+}
+
+loadNews();
+</script>
+
+</body>
+</html>
