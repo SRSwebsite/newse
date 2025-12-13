@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Core Decision Intelligence</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Vazirmatn'] },
+        colors: {
+          bg: 'rgba(5,10,20,0.9)',
+          glass: 'rgba(15,23,42,0.65)',
+          neon: '#38bdf8',
+          neon2: '#a78bfa',
+          danger: '#fb7185'
+        },
+        backdropBlur: {
+          xs: '2px'
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  body{background:radial-gradient(circle at top, #0b1220, #020617)}
+  .glass{
+    backdrop-filter: blur(12px);
+    background: rgba(15,23,42,.65);
+  }
+  .glow{
+    box-shadow: 0 0 0 rgba(56,189,248,0);
+  }
+  .glow:hover{
+    box-shadow: 0 0 25px rgba(56,189,248,.45);
+  }
+  .fade{animation:fade .4s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+</head>
+
+<body class="text-gray-200 font-sans overflow-hidden">
+
+<!-- Toggle -->
+<button id="toggleSidebar" aria-label="منو"
+ class="fixed top-5 right-5 z-50 glass glow border border-neon/30 rounded-2xl px-4 py-2 text-neon">
+ ☰
+</button>
+
+<!-- Sidebar -->
+<aside id="sidebar"
+ class="fixed top-0 right-0 h-full w-96 glass border-l border-neon/20 translate-x-full transition-transform duration-300 z-40 flex flex-col">
+  <div class="p-5 font-bold text-neon text-lg border-b border-neon/20">📡 جریان اخبار راهبردی</div>
+  <div id="newsList" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+</aside>
+
+<!-- Main -->
+<main class="h-screen overflow-y-auto p-8 max-w-7xl mx-auto">
+
+<header class="mb-8">
+  <h1 id="title" class="text-3xl font-extrabold text-neon mb-1">انتخاب سیگنال</h1>
+  <p id="date" class="text-sm text-gray-400"></p>
+</header>
+
+<!-- Tabs -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+  <button class="tab active flex items-center justify-center gap-2" data-tab="news">
+    <span class="text-lg">📰</span>
+    <span>سیگنال</span>
+  </button>
+  <button class="tab flex items-center justify-center gap-2" data-tab="impact">
+    <span class="text-lg">📊</span>
+    <span>پیامدها</span>
+  </button>
+  <button class="tab flex items-center justify-center gap-2" data-tab="strategy">
+    <span class="text-lg">🧠</span>
+    <span>لایه راهبردی</span>
+  </button>
+  <button class="tab flex items-center justify-center gap-2" data-tab="decision">
+    <span class="text-lg">🚀</span>
+    <span>تصمیم هسته</span>
+  </button>
+</div>
+
+<!-- Pre-Selection View -->
+<section id="preContent" class="h-[70vh] rounded-3xl overflow-hidden border border-neon/20 glass">
+  <iframe
+    src="2.html"
+    class="w-full h-full"
+    loading="lazy"
+    referrerpolicy="no-referrer">
+  </iframe>
+</section>
+
+<!-- Decision Panel -->
+<section id="content" class="hidden grid gap-6 fade"></section>
+</main>
+
+<style>
+  .tab{
+    @apply relative glass border border-neon/30 rounded-2xl py-4 text-sm transition text-center select-none;
+    box-shadow:
+      inset 0 2px 4px rgba(255,255,255,0.06),
+      inset 0 -4px 6px rgba(0,0,0,0.6),
+      0 6px 18px rgba(0,0,0,0.6);
+    opacity: .45;
+    pointer-events: none;
+  }
+  .tab.enabled{
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .tab::after{
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: transparent;
+  }
+  .tab.active::after{
+    background: #38bdf8;
+    box-shadow: 0 0 8px #38bdf8;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:.4}
+    50%{opacity:1}
+  }
+  .tab.active{
+    @apply text-neon border-neon;
+    box-shadow:
+      inset 0 1px 2px rgba(255,255,255,0.12),
+      inset 0 -2px 4px rgba(0,0,0,0.8),
+      0 0 35px rgba(56,189,248,.45);
+  }
+  .tab.active{
+    @apply text-neon border-neon;
+    box-shadow:
+      inset 0 1px 2px rgba(255,255,255,0.12),
+      inset 0 -2px 4px rgba(0,0,0,0.8),
+      0 0 35px rgba(56,189,248,.45);
+  }
+  .tab.active{
+    @apply text-neon border-neon shadow-lg shadow-neon/30;
+  }
+  .card{
+    @apply glass border border-neon/20 rounded-2xl p-5 leading-8 glow;
+  }
+</style>
+
+<script>
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycby9zsBCRVQStu1vx1ALEXhUJ58MYoq51Lcs411hWsPKVlBMN4ZaVhROK0zrlATvU31rjA/exec";
+
+const sidebar = document.getElementById("sidebar");
+const list = document.getElementById("newsList");
+const content = document.getElementById("content");
+const titleEl = document.getElementById("title");
+const dateEl = document.getElementById("date");
+
+let DATA = null;
+const preContent = document.getElementById('preContent');
+
+/* Sidebar */
+document.getElementById("toggleSidebar").onclick = () =>
+  sidebar.classList.toggle("translate-x-full");
+
+/* Load titles */
+fetch(`${WEB_APP_URL}?action=list`)
+  .then(r=>r.json())
+  .then(d=>{
+    d.titles.forEach(t=>{
+      const b=document.createElement("button");
+      b.className="w-full text-right px-4 py-3 rounded-xl hover:bg-neon/10 transition";
+      b.textContent=t;
+      b.onclick=()=>loadNews(t,b);
+      list.appendChild(b);
+    });
+  });
+
+function loadNews(t,btn){
+  [...list.children].forEach(x=>x.classList.remove('text-neon'));
+  btn.classList.add('text-neon');
+
+  content.innerHTML = "<div class='text-center text-gray-400'>در حال بارگذاری سیگنال...</div>";
+
+  fetch(`${WEB_APP_URL}?action=get&title=${encodeURIComponent(t)}`)
+    .then(r=>r.json())
+    .then(d=>{
+      DATA=d;
+      preContent.classList.add('hidden');
+      content.classList.remove('hidden');
+      document.querySelectorAll('.tab').forEach(t=>t.classList.add('enabled'));
+      titleEl.textContent=d.title;
+      dateEl.textContent=`تاریخ تحلیل: ${d.analysis_date || '-'}`;
+      render('news');
+      sidebar.classList.add("translate-x-full");
+    });
+}
+
+function render(tab){
+  if(!DATA) return;
+  content.innerHTML="";
+
+  if(tab==='news'){
+    content.innerHTML=`
+      <div class="card">${DATA.category}</div>
+      <div class="card">${DATA.content}</div>
+      <div class="card text-sm">${DATA.source}</div>
+      ${DATA.image ? `<img src="${DATA.image}" class="rounded-2xl max-h-96 object-cover"/>` : ''}
+    `;
+  }
+
+  if(tab==='impact'){
+    content.innerHTML=`
+      ${card('تأثیر اقتصادی',DATA.economic_impact)}
+      ${card('تأثیر عملیاتی',DATA.operational_impact)}
+      ${card('تأثیر بازار',DATA.market_impact)}
+    `;
+  }
+
+  if(tab==='strategy'){
+    content.innerHTML=`
+      ${card('ریسک و فرصت',DATA.risk_opportunity)}
+      ${card('مقررات',DATA.regulatory_notes)}
+      ${card('مورفین',DATA.morphine_factors)}
+      ${card('هشدارهای ریسک',DATA.risk_warnings)}
+    `;
+  }
+
+  if(tab==='decision'){
+    content.innerHTML=`
+      ${card('اقدامات فرصت',DATA.opportunity_actions)}
+      ${card('توصیه‌های اقدام',DATA.action_recommendations)}
+      ${card('جمع‌بندی تصمیم',DATA.decision_summary)}
+    `;
+  }
+}
+
+const card=(t,c)=>`
+  <div class="card fade">
+    <h3 class="text-neon font-bold mb-2">${t}</h3>
+    <p>${c || '-'}</p>
+  </div>`;
+
+/* Tabs */
+document.querySelectorAll('.tab').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    b.classList.add('active');
+    render(b.dataset.tab);
+  };
+});
+</script>
+
+</body>
+</html>
